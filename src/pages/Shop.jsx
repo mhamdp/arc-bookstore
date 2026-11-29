@@ -1,14 +1,14 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { useApp } from '../store.jsx'
-import { Cover, BookCard, Spinner, Empty, ErrorBox, Stars, StockTag, HeartBtn, Pager, StarInput, useAsync, Field } from '../components.jsx'
+import { Icon, Cover, BookCard, Spinner, Empty, ErrorBox, Stars, StockTag, HeartBtn, Pager, StarInput, useAsync, Field } from '../components.jsx'
 import { getCatalog, getCats } from '../data.js'
 import { sb, sel, rpc, egp, fdate, friendly } from '../lib.js'
 const HeroScene = lazy(() => import('../Scene3D.jsx').then((m) => ({ default: m.HeroScene })))
 const BookViewer = lazy(() => import('../Scene3D.jsx').then((m) => ({ default: m.BookViewer })))
 
 function webgl() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false } }
-const CATICON = ['✦', '◐', '❖', '✧', '◈', '❂', '✺', '⬡', '✿', '☾']
+const CATICON = ['book', 'star', 'tag', 'compass', 'search', 'heart', 'box', 'chat', 'grid', 'users']
 
 export function Home() {
   const { data, loading, error, reload } = useAsync(async () => ({ books: await getCatalog(), cats: await getCats() }), [])
@@ -36,13 +36,13 @@ export function Home() {
         {loading && <Spinner label="Loading the shelves" />}
         {!loading && !error && <>
           <section className="sec"><div className="sec-h"><h2>Browse by category</h2><Link to="/books">All books →</Link></div>
-            <div className="cats">{data.cats.map((c, i) => <Link key={c.id} className="cat" to={`/books?cat=${c.id}`}><i>{CATICON[i % CATICON.length]}</i>{c.name}</Link>)}</div></section>
+            <div className="cats">{data.cats.map((c, i) => <Link key={c.id} className="cat" to={`/books?cat=${c.id}`}><i><Icon name={CATICON[i % CATICON.length]} size={18} /></i>{c.name}</Link>)}</div></section>
           <section className="sec"><div className="sec-h"><h2>Readers' favourites</h2><Link to="/books?sort=rating">See all →</Link></div><div className="hscroll">{top.map((b) => <BookCard key={b.id} book={b} />)}</div></section>
           <section className="sec"><div className="sec-h"><h2>New on the shelves</h2><Link to="/books?sort=new">See all →</Link></div><div className="hscroll">{fresh.map((b) => <BookCard key={b.id} book={b} />)}</div></section>
           <section className="sec"><div className="feat">
-            <div><div className="ic">📦</div><b>Pay on delivery</b><p>Order now and pay cash when your books arrive.</p></div>
-            <div><div className="ic">⭐</div><b>Honest reviews</b><p>Only readers who received a book can review it.</p></div>
-            <div><div className="ic">🔔</div><b>Live order updates</b><p>Follow every step from confirmation to delivery.</p></div></div></section>
+            <div><div className="ic"><Icon name="box" size={28} /></div><b>Pay on delivery</b><p>Order now and pay cash when your books arrive.</p></div>
+            <div><div className="ic"><Icon name="star" size={28} /></div><b>Honest reviews</b><p>Only readers who received a book can review it.</p></div>
+            <div><div className="ic"><Icon name="bell" size={28} /></div><b>Live order updates</b><p>Follow every step from confirmation to delivery.</p></div></div></section>
           <div className="banner"><div><h2>Join ARC and keep your shelf in sync</h2><p>Your cart follows you from phone to laptop. Save favourites to a wishlist and track every order.</p></div><div className="row gap wrapx"><Link className="btn lg" to="/register">Create account</Link><Link className="btn lg light" to="/login">Sign in</Link></div></div>
         </>}
       </div>
@@ -100,7 +100,7 @@ export function BookPage() {
   const gl = useMemo(webgl, [])
   if (loading) return <div className="wrap"><Spinner /></div>
   if (error) return <div className="wrap"><ErrorBox error={error} retry={reload} /></div>
-  if (!data) return <div className="wrap"><Empty icon="🔍" title="Book not found" text="It may have been removed from the catalog."><Link className="btn" to="/books">Back to books</Link></Empty></div>
+  if (!data) return <div className="wrap"><Empty icon="search" title="Book not found" text="It may have been removed from the catalog."><Link className="btn" to="/books">Back to books</Link></Empty></div>
   const { b, revs, rel } = data
   return (
     <div className="wrap">
@@ -139,7 +139,7 @@ function ReviewsBlock({ book, revs, reload }) {
   return (
     <section className="sec"><div className="sec-h"><h2>Reviews</h2></div>
       <div className="two-col" style={{ display: 'grid', gap: 14 }}>
-        <div>{revs.length === 0 ? <Empty icon="💬" title="No reviews yet" text="Be the first reader to share an opinion." /> : revs.map((r) => (
+        <div>{revs.length === 0 ? <Empty icon="chat" title="No reviews yet" text="Be the first reader to share an opinion." /> : revs.map((r) => (
           <div className="rev" key={r.id}><header><b>{r.reviewer_name}</b><span className="muted" style={{ fontSize: 13 }}>{fdate(r.created_at)}</span></header><Stars value={r.rating} size={16} />{r.comment && <p style={{ marginTop: 6 }}>{r.comment}</p>}</div>))}</div>
         <div className="card" style={{ alignSelf: 'start' }}>
           <h3>Your review</h3>

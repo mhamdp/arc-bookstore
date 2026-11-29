@@ -8,7 +8,7 @@ import { rpc, sel, sb, egp, fdt, fdate, friendly, uuid } from '../lib.js'
 export function Cart() {
   const { cart, setQty, cartTotal, me } = useApp(); const nav = useNavigate()
   const bad = cart.some((i) => me && (i.archived || !i.in_stock))
-  if (!cart.length) return <div className="wrap"><div className="page-h"><h1>Your cart</h1></div><Empty icon="🛒" title="Your cart is empty" text="Find something wonderful to read."><Link className="btn" to="/books">Browse books</Link></Empty></div>
+  if (!cart.length) return <div className="wrap"><div className="page-h"><h1>Your cart</h1></div><Empty icon="cart" title="Your cart is empty" text="Find something wonderful to read."><Link className="btn" to="/books">Browse books</Link></Empty></div>
   return <div className="wrap"><div className="page-h"><h1>Your cart</h1><p className="muted">{cart.length} item{cart.length > 1 ? 's' : ''}</p></div>
     <div className="cart-grid"><div className="card">
       {cart.map((i) => { const bk = { id: i.book_id, title: i.title, author: i.author, cover_image: i.cover_image }; const unavailable = me && (i.archived || !i.in_stock)
@@ -28,7 +28,7 @@ export function Checkout() {
   const key = useRef(uuid())
   useEffect(() => { if (addrs && addrs.length && addr == null) setAddr(addrs[0].id) }, [addrs])
   useEffect(() => { refreshCart() }, [])
-  if (!cart.length) return <div className="wrap"><Empty icon="🛒" title="Your cart is empty"><Link className="btn" to="/books">Browse books</Link></Empty></div>
+  if (!cart.length) return <div className="wrap"><Empty icon="cart" title="Your cart is empty"><Link className="btn" to="/books">Browse books</Link></Empty></div>
   const place = async () => {
     setErr(''); if (!addr) return setErr('Please choose a delivery address.'); setBusy(true)
     try {
@@ -75,7 +75,7 @@ const PAYTXT = { COD: 'Cash on delivery', SimulatedOnline: 'Online (demo)' }
 export function Orders() {
   const { data, loading, error, reload } = useAsync(() => sel(sb.from('orders').select('*,payments(method,status),order_items(quantity)').order('id', { ascending: false })), [])
   return <div className="wrap"><div className="page-h"><h1>My orders</h1></div>
-    {loading ? <Spinner /> : error ? <ErrorBox error={error} retry={reload} /> : data.length === 0 ? <Empty icon="📦" title="No orders yet" text="When you place an order it will show up here."><Link className="btn" to="/books">Start shopping</Link></Empty> :
+    {loading ? <Spinner /> : error ? <ErrorBox error={error} retry={reload} /> : data.length === 0 ? <Empty icon="box" title="No orders yet" text="When you place an order it will show up here."><Link className="btn" to="/books">Start shopping</Link></Empty> :
       data.map((o) => <Link className="otab" key={o.id} to={`/orders/${o.id}`}><div className="row between wrapx gap"><b>Order #{o.id}</b><StatusPill s={o.status} /></div><div className="row between wrapx muted" style={{ fontSize: 13.5, marginTop: 4 }}><span>{fdate(o.created_at)} · {o.order_items.reduce((a, i) => a + i.quantity, 0)} item(s) · {PAYTXT[o.payments?.method] || ''}</span><b style={{ color: 'var(--ink)' }}>{egp(o.subtotal)}</b></div></Link>)}</div>
 }
 export function OrderDetail() {
@@ -83,11 +83,11 @@ export function OrderDetail() {
   const { data, loading, error, reload } = useAsync(() => sel(sb.from('orders').select('*,payments(*),order_items(*),order_status_history(*)').eq('id', id).maybeSingle()), [id])
   const [cancel, setCancel] = useState(false); const [busy, setBusy] = useState(false)
   if (loading) return <div className="wrap"><Spinner /></div>; if (error) return <div className="wrap"><ErrorBox error={error} retry={reload} /></div>
-  if (!data) return <div className="wrap"><Empty icon="🔍" title="Order not found"><Link className="btn" to="/orders">My orders</Link></Empty></div>
+  if (!data) return <div className="wrap"><Empty icon="search" title="Order not found"><Link className="btn" to="/orders">My orders</Link></Empty></div>
   const o = data; const p = o.payments
   const doCancel = async () => { setBusy(true); try { await rpc('cancel_order', { p_order: o.id }); toast('Order cancelled'); setCancel(false); reload() } catch (e) { toast(friendly(e), 'err'); setCancel(false); reload() } setBusy(false) }
   return <div className="wrap" style={{ paddingBottom: 30 }}><div className="page-h"><p className="muted"><Link to="/orders">← My orders</Link></p><h1>Order #{o.id}</h1></div>
-    {loc.state?.placed && <div className="alert ok">🎉 Thank you! Your order was placed{loc.state.method === 'COD' ? '. Pay cash when it arrives.' : ' and the demo payment succeeded.'} We will confirm it shortly.</div>}
+    {loc.state?.placed && <div className="alert ok"><b>Thank you!</b> Your order was placed{loc.state.method === 'COD' ? '. Pay cash when it arrives.' : ' and the demo payment succeeded.'} We will confirm it shortly.</div>}
     <div className="card"><div className="row between wrapx gap"><StatusPill s={o.status} /><span className="muted">Placed {fdt(o.created_at)}</span></div><Tracker status={o.status} />
       {o.status === 'Pending' && <button className="btn ghost sm" onClick={() => setCancel(true)}>Cancel order</button>}
       {o.status === 'Confirmed' && <p className="muted" style={{ fontSize: 13 }}>Confirmed orders can no longer be cancelled by you. Contact the store if something is wrong.</p>}</div>
@@ -101,7 +101,7 @@ export function OrderDetail() {
 export function NotifList({ onGo }) {
   const { notifs, refreshNotifs, toast, me } = useApp(); const nav = useNavigate()
   const open = async (n) => { if (!n.is_read) { try { await rpc('notif_mark_read', { p_id: n.id }); refreshNotifs() } catch {} } onGo && onGo(); if (n.related_order_id) nav(me.kind === 'admin' ? `/admin/orders/${n.related_order_id}` : `/orders/${n.related_order_id}`); else if (n.related_book_id && me.kind === 'admin') nav('/admin/inventory') }
-  if (!notifs.length) return <Empty icon="🔔" title="No notifications yet" />
+  if (!notifs.length) return <Empty icon="bell" title="No notifications yet" />
   return notifs.map((n) => <button key={n.id} className={'nitem' + (n.is_read ? '' : ' unread')} onClick={() => open(n)}>{n.message}<small>{fdt(n.created_at)}</small></button>)
 }
 export function NotificationsPage() {

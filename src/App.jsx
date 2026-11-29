@@ -50,7 +50,7 @@ export default function App() {
         <Route path="/account" element={<RequireCustomer><AccountPage /></RequireCustomer>} /><Route path="/wishlist" element={<RequireCustomer><Wishlist /></RequireCustomer>} />
         <Route path="/checkout" element={<RequireCustomer><Checkout /></RequireCustomer>} /><Route path="/orders" element={<RequireCustomer><Orders /></RequireCustomer>} /><Route path="/orders/:id" element={<RequireCustomer><OrderDetail /></RequireCustomer>} />
         <Route path="/notifications" element={<RequireCustomer><NotificationsPage /></RequireCustomer>} />
-        <Route path="*" element={<div className="wrap"><Empty icon="🧭" title="Page not found"><Link className="btn" to="/">Go home</Link></Empty></div>} />
+        <Route path="*" element={<div className="wrap"><Empty icon="compass" title="Page not found"><Link className="btn" to="/">Go home</Link></Empty></div>} />
       </Routes></div></Shell>}
     <Toasts />
   </>

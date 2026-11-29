@@ -134,3 +134,4 @@ h1,h2,h3,h4{font-family:var(--serif);color:var(--ink);line-height:1.15;font-weig
 .acts2{display:flex;gap:6px;flex-wrap:wrap;min-width:70px}
 @media(max-width:640px){.hm{display:none}.adm-top .logo-word i{display:none}.whoami{display:none}.hdr .logo-word i{letter-spacing:.12em;font-size:8px}.hdr .wrap{gap:8px}.ibtn{width:38px;height:38px}.tbl td,.tbl th{padding:8px 6px}}
 @media(max-width:400px){.hdr .logo-word i{display:none}}
+.ico{flex:none;vertical-align:middle}.adm-side a .ico{opacity:.9}.feat .ic{color:var(--amber)}.center-note .big{color:#b9ad92}.alert.ok b{margin-right:6px}

@@ -4,6 +4,33 @@ import { coverURL, fontsReady } from './cover.js'
 import { egp } from './lib.js'
 import { useApp } from './store.jsx'
 
+
+const P = {
+  book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13',
+  compass: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.500 8.500l-2 5-5 2 2-5z',
+  warn: 'M12 3 2 20h20zM12 10v4M12 17.500v.5',
+  box: 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',
+  star: 'M12 3l2.800 5.800 6.200.9-4.500 4.400 1.100 6.200L12 17.300 6.400 20.300l1.100-6.200L3 9.700l6.200-.9z',
+  bell: 'M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.700 21a2 2 0 0 1-3.400 0',
+  search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.300-4.300',
+  chat: 'M21 12a8 8 0 0 1-11.500 7.200L3 21l1.800-5.500A8 8 0 1 1 21 12z',
+  shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z',
+  pin: 'M12 21s7-6.200 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
+  heart: 'M12 21s-8-4.900-9.800-10C1 7.500 3.200 4.500 6.400 4.500c2 0 3.700 1.100 5.600 3 1.900-1.900 3.600-3 5.600-3 3.200 0 5.400 3 4.200 6.500C20 16.100 12 21 12 21z',
+  cart: 'M6 6h15l-1.500 9h-12zM6 6 5 2H2M9 20.500a.5.500 0 1 0 0 .01M18 20.500a.5.500 0 1 0 0 .01',
+  receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  tag: 'M3 12V3h9l9 9-9 9zM7.500 7.500v.01',
+  users: 'M16 20v-1.500a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20M9.500 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM21 20v-1.500a4 4 0 0 0-3-3.800M16 4.200a3.500 3.500 0 0 1 0 6.600',
+  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+  check: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.500l3 3 5-6',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  party: 'M4 20l4-12 8 8zM14 4v2M19 7l-1.500 1.500M20 13h-2',
+  out: 'M10 17l5-5-5-5M15 12H3M21 3v18',
+}
+export function Icon({ name, size = 20 }) {
+  return <svg className="ico" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={P[name] || P.book} /></svg>
+}
+
 export function Logo({ size = 36, word = true, light = false }) {
   const id = 'lg' + size
   return (
@@ -58,8 +85,8 @@ export function BookCard({ book }) {
 }
 
 export function Spinner({ label = 'Loading' }) { return <div className="center-note"><div className="spin" /><span>{label}</span></div> }
-export function Empty({ icon = '📚', title, text, children }) { return <div className="center-note empty"><div className="big">{icon}</div><h3>{title}</h3>{text && <p>{text}</p>}{children}</div> }
-export function ErrorBox({ error, retry }) { return <div className="center-note err"><div className="big">⚠️</div><h3>Something went wrong</h3><p>{String(error?.message || error)}</p>{retry && <button className="btn" onClick={retry}>Try again</button>}</div> }
+export function Empty({ icon = 'book', title, text, children }) { return <div className="center-note empty"><div className="big"><Icon name={icon} size={46} /></div><h3>{title}</h3>{text && <p>{text}</p>}{children}</div> }
+export function ErrorBox({ error, retry }) { return <div className="center-note err"><div className="big"><Icon name="warn" size={46} /></div><h3>Something went wrong</h3><p>{String(error?.message || error)}</p>{retry && <button className="btn" onClick={retry}>Try again</button>}</div> }
 export function Field({ label, error, hint, children }) { return <label className="field"><span>{label}</span>{children}{hint && !error && <small className="muted">{hint}</small>}{error && <small className="errtxt">{error}</small>}</label> }
 export function Modal({ title, onClose, children, wide }) {
   useEffect(() => { const f = (e) => e.key === 'Escape' && onClose(); document.addEventListener('keydown', f); document.body.style.overflow = 'hidden'; return () => { document.removeEventListener('keydown', f); document.body.style.overflow = '' } }, [])

@@ -9,7 +9,7 @@ export function RequireCustomer({ children }) {
   const { me } = useApp(); const loc = useLocation()
   if (me === undefined) return <Spinner />
   if (!me) return <Navigate to="/login" state={{ from: loc.pathname }} replace />
-  if (me.kind !== 'customer') return <div className="wrap"><Empty icon="🛡️" title="Customer area" text="You are signed in as an admin. Admin accounts cannot shop."><Link className="btn" to="/admin">Go to admin</Link></Empty></div>
+  if (me.kind !== 'customer') return <div className="wrap"><Empty icon="shield" title="Customer area" text="You are signed in as an admin. Admin accounts cannot shop."><Link className="btn" to="/admin">Go to admin</Link></Empty></div>
   return children
 }
 function AuthShell({ title, sub, children }) { return <div className="auth"><div className="auth-card"><Logo size={40} /><h1>{title}</h1><p className="sub">{sub}</p>{children}</div></div> }
@@ -99,7 +99,7 @@ function Addresses() {
   const [edit, setEdit] = useState(null); const [del, setDel] = useState(null)
   if (loading) return <Spinner />; if (error) return <ErrorBox error={error} retry={reload} />
   return <div className="card"><div className="row between"><h3 style={{ margin: 0 }}>Delivery addresses</h3><button className="btn sm" onClick={() => setEdit({})}>+ Add</button></div>
-    {data.length === 0 ? <Empty icon="📍" title="No addresses yet" text="Add one to check out faster." /> : data.map((a) => <div key={a.id} className="otab" style={{ marginTop: 12 }}><b>{a.recipient_name}</b> · {a.phone}<div className="muted">{a.address_line}, {a.city}</div><div className="row gap" style={{ marginTop: 8 }}><button className="btn sm ghost" onClick={() => setEdit(a)}>Edit</button><button className="linkbtn" onClick={() => setDel(a)}>Delete</button></div></div>)}
+    {data.length === 0 ? <Empty icon="pin" title="No addresses yet" text="Add one to check out faster." /> : data.map((a) => <div key={a.id} className="otab" style={{ marginTop: 12 }}><b>{a.recipient_name}</b> · {a.phone}<div className="muted">{a.address_line}, {a.city}</div><div className="row gap" style={{ marginTop: 8 }}><button className="btn sm ghost" onClick={() => setEdit(a)}>Edit</button><button className="linkbtn" onClick={() => setDel(a)}>Delete</button></div></div>)}
     {edit && <Modal title={edit.id ? 'Edit address' : 'New address'} onClose={() => setEdit(null)}><AddressForm init={edit.id ? edit : null} onDone={() => { setEdit(null); reload() }} onCancel={() => setEdit(null)} /></Modal>}
     {del && <Confirm danger title="Delete address?" text={`${del.address_line}, ${del.city}`} yes="Delete" onNo={() => setDel(null)} onYes={async () => { try { await rpc('address_delete', { p_id: del.id }); toast('Address deleted'); setDel(null); reload() } catch (x) { toast(friendly(x), 'err') } }} />}
   </div>
@@ -108,7 +108,7 @@ function Addresses() {
 export function Wishlist() {
   const { wish, refreshWish } = useApp(); const { data, loading, error, reload } = useAsync(() => rpc('get_wishlist'), [wish.length])
   return <div className="wrap"><div className="page-h"><h1>My wishlist</h1></div>
-    {loading ? <Spinner /> : error ? <ErrorBox error={error} retry={reload} /> : data.length === 0 ? <Empty icon="💛" title="Your wishlist is empty" text="Tap the heart on any book to save it here."><Link className="btn" to="/books">Browse books</Link></Empty> :
+    {loading ? <Spinner /> : error ? <ErrorBox error={error} retry={reload} /> : data.length === 0 ? <Empty icon="heart" title="Your wishlist is empty" text="Tap the heart on any book to save it here."><Link className="btn" to="/books">Browse books</Link></Empty> :
       <WishGrid items={data} />}</div>
 }
 function WishGrid({ items }) {

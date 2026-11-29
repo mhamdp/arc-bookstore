@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Routes, Route, NavLink, Link, useNavigate, useParams, Navigate, useLocation } from 'react-router-dom'
 import { useApp } from '../store.jsx'
-import { Logo, Field, Spinner, Empty, ErrorBox, useAsync, StatusPill, Modal, Confirm, Cover, Pager } from '../components.jsx'
+import { Icon, Logo, Field, Spinner, Empty, ErrorBox, useAsync, StatusPill, Modal, Confirm, Cover, Pager } from '../components.jsx'
 import { NotifList } from '../pages/Buy.jsx'
 import { rpc, egp, fdt, fdate, friendly } from '../lib.js'
 
@@ -21,9 +21,9 @@ function AdminLogin() {
 }
 
 const NAV = [
-  ['/admin', 'Dashboard', '▦', () => true, true], ['/admin/orders', 'Orders', '🧾', (m) => can(m, 'OrderAdmin')], ['/admin/books', 'Books', '📚', (m) => can(m, 'InventoryAdmin')],
-  ['/admin/categories', 'Categories', '🏷️', (m) => can(m, 'InventoryAdmin')], ['/admin/inventory', 'Inventory', '📦', (m) => can(m, 'InventoryAdmin')], ['/admin/customers', 'Customers', '👥', () => true],
-  ['/admin/admins', 'Admins', '🛡️', (m) => m.role === 'SuperAdmin'], ['/admin/reviews', 'Reviews', '💬', (m) => m.role === 'SuperAdmin'], ['/admin/notifications', 'Notifications', '🔔', () => true],
+  ['/admin', 'Dashboard', 'grid', () => true, true], ['/admin/orders', 'Orders', 'receipt', (m) => can(m, 'OrderAdmin')], ['/admin/books', 'Books', 'book', (m) => can(m, 'InventoryAdmin')],
+  ['/admin/categories', 'Categories', 'tag', (m) => can(m, 'InventoryAdmin')], ['/admin/inventory', 'Inventory', 'box', (m) => can(m, 'InventoryAdmin')], ['/admin/customers', 'Customers', 'users', () => true],
+  ['/admin/admins', 'Admins', 'shield', (m) => m.role === 'SuperAdmin'], ['/admin/reviews', 'Reviews', 'chat', (m) => m.role === 'SuperAdmin'], ['/admin/notifications', 'Notifications', 'bell', () => true],
 ]
 export default function Admin() {
   const { me, logout, unread } = useApp(); const nav = useNavigate(); const loc = useLocation(); const [open, setOpen] = useState(false)
@@ -31,19 +31,19 @@ export default function Admin() {
   if (me === undefined) return <Spinner />
   if (loc.pathname === '/admin/login') return <AdminLogin />
   if (!me) return <Navigate to="/admin/login" replace />
-  if (me.kind !== 'admin') return <div className="wrap"><Empty icon="🛡️" title="Staff only" text="This area is for admin accounts."><Link className="btn" to="/">Back to the store</Link></Empty></div>
+  if (me.kind !== 'admin') return <div className="wrap"><Empty icon="shield" title="Staff only" text="This area is for admin accounts."><Link className="btn" to="/">Back to the store</Link></Empty></div>
   return <div className="adm">
     <div className="adm-top"><button className="ibtn adm-menu" onClick={() => setOpen(!open)} aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">{open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg></button><Logo size={32} /><div className="hsp" /><span className="whoami" style={{ fontSize: 13, textAlign: 'right', lineHeight: 1.2 }}><b>{me.name}</b><br /><span style={{ color: '#ffc766' }}>{ROLE_LABEL[me.role]}</span></span><button className="btn sm light" onClick={async () => { await logout(); nav('/admin/login') }}>Sign out</button></div>
-    <aside className={'adm-side' + (open ? ' open' : '')}>{NAV.filter((n) => n[3](me)).map(([to, l, ic, , end]) => <NavLink key={to} to={to} end={!!end}>{ic} {l}{l === 'Notifications' && unread > 0 && <span className="badge" style={{ position: 'static', marginLeft: 'auto' }}>{unread}</span>}</NavLink>)}<hr style={{ border: 0, borderTop: '1px solid #26374f', margin: '12px 0' }} /><Link to="/" style={{ display: 'flex', padding: '10px 14px', color: '#8fa0c0', fontSize: 14 }}>↗ View storefront</Link></aside>
+    <aside className={'adm-side' + (open ? ' open' : '')}>{NAV.filter((n) => n[3](me)).map(([to, l, ic, , end]) => <NavLink key={to} to={to} end={!!end}><Icon name={ic} size={18} /> {l}{l === 'Notifications' && unread > 0 && <span className="badge" style={{ position: 'static', marginLeft: 'auto' }}>{unread}</span>}</NavLink>)}<hr style={{ border: 0, borderTop: '1px solid #26374f', margin: '12px 0' }} /><Link to="/" style={{ display: 'flex', padding: '10px 14px', color: '#8fa0c0', fontSize: 14 }}>View storefront →</Link></aside>
     <main className="adm-main"><div className="in"><Routes>
       <Route index element={<Dashboard />} /><Route path="orders" element={<AdminOrders />} /><Route path="orders/:id" element={<AdminOrder />} />
       <Route path="books" element={<Books />} /><Route path="categories" element={<Categories />} /><Route path="inventory" element={<Inventory />} />
       <Route path="customers" element={<Customers />} /><Route path="admins" element={<Admins />} /><Route path="reviews" element={<Reviews />} /><Route path="notifications" element={<Notifs />} />
-      <Route path="*" element={<Empty icon="🧭" title="Not found" />} />
+      <Route path="*" element={<Empty icon="compass" title="Not found" />} />
     </Routes></div></main></div>
 }
 const Head = ({ title, sub, children }) => <div className="row between wrapx gap" style={{ marginBottom: 6 }}><div><h1>{title}</h1>{sub && <p className="muted">{sub}</p>}</div>{children}</div>
-const Forbid = () => <Empty icon="🔒" title="Not allowed" text="Your role cannot open this page." />
+const Forbid = () => <Empty icon="lock" title="Not allowed" text="Your role cannot open this page." />
 function Guard({ ok, children }) { const { me } = useApp(); return ok(me) ? children : <Forbid /> }
 
 function Dashboard() {
@@ -68,7 +68,7 @@ function AdminOrdersInner() {
   return <><Head title="Orders" sub="Confirm, ship and deliver customer orders." />
     <div className="tabs">{['All', 'Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'].map((s) => <button key={s} className={st === s ? 'on' : ''} onClick={() => setSt(s)}>{s}</button>)}</div>
     <div className="toolbar"><input className="inp" placeholder="Search by order #, name or email" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-    {loading ? <Spinner /> : error ? <ErrorBox error={error} retry={reload} /> : list.length === 0 ? <Empty icon="🧾" title="No orders found" /> : <><div className="panel"><div className="tscroll"><table className="tbl"><thead><tr><th>#</th><th>Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead><tbody>
+    {loading ? <Spinner /> : error ? <ErrorBox error={error} retry={reload} /> : list.length === 0 ? <Empty icon="receipt" title="No orders found" /> : <><div className="panel"><div className="tscroll"><table className="tbl"><thead><tr><th>#</th><th>Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead><tbody>
       {list.slice((pg - 1) * 15, pg * 15).map((o) => <tr key={o.id} style={{ cursor: 'pointer' }} onClick={() => nav(`/admin/orders/${o.id}`)}><td><b>{o.id}</b></td><td>{o.customer_name}<div className="muted" style={{ fontSize: 12 }}>{o.customer_email}</div></td><td>{fdate(o.created_at)}</td><td>{o.items_count}</td><td>{egp(o.subtotal)}</td><td>{o.payment_method === 'COD' ? 'COD' : 'Online (demo)'}<div><StatusPill s={o.payment_status || ''} /></div></td><td><StatusPill s={o.status} />{o.blocked && <div className="errtxt">Blocked</div>}</td></tr>)}</tbody></table></div></div><Pager page={pg} pages={Math.ceil(list.length / 15)} onPage={setPg} /></>}</>
 }
 function AdminOrder() {
@@ -144,7 +144,7 @@ function InventoryInner() {
   return <><Head title="Inventory" sub="Exact stock levels. Shoppers only see In stock or Out of stock." />
     <div className="tabs">{[['low', 'Low (≤5)'], ['out', 'Out of stock'], ['all', 'All']].map(([k, l]) => <button key={k} className={f === k ? 'on' : ''} onClick={() => setF(k)}>{l}</button>)}</div>
     <div className="toolbar"><input className="inp" placeholder="Search title or author" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-    {loading ? <Spinner /> : error ? <ErrorBox error={error} retry={reload} /> : list.length === 0 ? <Empty icon="✅" title="Nothing here" text="No books match this filter." /> : <div className="panel"><div className="tscroll"><table className="tbl"><thead><tr><th>Book</th><th>Stock</th><th></th></tr></thead><tbody>{list.slice(0, 60).map((b) => <tr key={b.id}><td><b>{b.title}</b><div className="muted" style={{ fontSize: 12 }}>{b.author}</div></td><td><span className={'pill ' + (b.stock_quantity === 0 ? 's-cancelled' : b.stock_quantity <= 5 ? 's-pending' : 's-delivered')}>{b.stock_quantity}</span></td><td><button className="btn sm" onClick={() => { setVal(String(b.stock_quantity)); setEdit(b) }}>Adjust</button></td></tr>)}</tbody></table></div></div>}
+    {loading ? <Spinner /> : error ? <ErrorBox error={error} retry={reload} /> : list.length === 0 ? <Empty icon="check" title="Nothing here" text="No books match this filter." /> : <div className="panel"><div className="tscroll"><table className="tbl"><thead><tr><th>Book</th><th>Stock</th><th></th></tr></thead><tbody>{list.slice(0, 60).map((b) => <tr key={b.id}><td><b>{b.title}</b><div className="muted" style={{ fontSize: 12 }}>{b.author}</div></td><td><span className={'pill ' + (b.stock_quantity === 0 ? 's-cancelled' : b.stock_quantity <= 5 ? 's-pending' : 's-delivered')}>{b.stock_quantity}</span></td><td><button className="btn sm" onClick={() => { setVal(String(b.stock_quantity)); setEdit(b) }}>Adjust</button></td></tr>)}</tbody></table></div></div>}
     {edit && <Modal title="Adjust stock" onClose={() => setEdit(null)}><form onSubmit={save}><p style={{ marginBottom: 10 }}><b>{edit.title}</b><br /><span className="muted">Current stock: {edit.stock_quantity}</span></p><Field label="New stock quantity"><input autoFocus inputMode="numeric" value={val} onChange={(e) => setVal(e.target.value)} /></Field><div className="row gap end"><button type="button" className="btn ghost" onClick={() => setEdit(null)}>Cancel</button><button className="btn">Save</button></div></form></Modal>}</>
 }
 
@@ -178,7 +178,7 @@ function ReviewsInner() {
   const flip = async (r) => { try { await rpc('admin_hide_review', { p_id: r.id, p_hide: !r.is_hidden }); toast(r.is_hidden ? 'Review is visible again' : 'Review hidden'); reload() } catch (x) { toast(friendly(x), 'err') } }
   return <><Head title="Review moderation" sub="Hide inappropriate reviews. Hidden reviews disappear from the storefront and ratings." />
     <div className="tabs">{[['all', 'All'], ['visible', 'Visible'], ['hidden', 'Hidden']].map(([k, l]) => <button key={k} className={f === k ? 'on' : ''} onClick={() => setF(k)}>{l}</button>)}</div>
-    {loading ? <Spinner /> : error ? <ErrorBox error={error} retry={reload} /> : list.length === 0 ? <Empty icon="💬" title="No reviews" /> : list.map((r) => <div className="panel" key={r.id}><div className="row between wrapx gap"><div><b>{r.book_title}</b><div className="muted" style={{ fontSize: 13 }}>by {r.customer_name} · {fdate(r.created_at)}</div></div><div className="row gap"><span className="stars"><span className="on">{'★'.repeat(r.rating)}</span>{'★'.repeat(5 - r.rating)}</span>{r.is_hidden && <span className="pill s-cancelled">Hidden</span>}</div></div>{r.comment && <p style={{ margin: '8px 0' }}>{r.comment}</p>}<button className="btn sm ghost" onClick={() => flip(r)}>{r.is_hidden ? 'Unhide' : 'Hide review'}</button></div>)}</>
+    {loading ? <Spinner /> : error ? <ErrorBox error={error} retry={reload} /> : list.length === 0 ? <Empty icon="chat" title="No reviews" /> : list.map((r) => <div className="panel" key={r.id}><div className="row between wrapx gap"><div><b>{r.book_title}</b><div className="muted" style={{ fontSize: 13 }}>by {r.customer_name} · {fdate(r.created_at)}</div></div><div className="row gap"><span className="stars"><span className="on">{'★'.repeat(r.rating)}</span>{'★'.repeat(5 - r.rating)}</span>{r.is_hidden && <span className="pill s-cancelled">Hidden</span>}</div></div>{r.comment && <p style={{ margin: '8px 0' }}>{r.comment}</p>}<button className="btn sm ghost" onClick={() => flip(r)}>{r.is_hidden ? 'Unhide' : 'Hide review'}</button></div>)}</>
 }
 function Notifs() {
   const { unread, refreshNotifs } = useApp()

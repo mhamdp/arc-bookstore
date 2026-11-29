@@ -8,12 +8,18 @@ function useCoverTexture(book) {
   const [tex, setTex] = useState(null)
   useEffect(() => {
     let ok = true
-    fontsReady().then(() => {
+    const gen = () => fontsReady().then(() => {
       if (!ok) return
       const c = document.createElement('canvas'); c.width = 512; c.height = 768
       drawCover(c.getContext('2d'), 512, 768, book)
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; setTex(t)
     })
+    if (book.cover_image && /^https?:/.test(book.cover_image)) {
+      const img = new Image(); img.crossOrigin = 'anonymous'
+      img.onload = () => { if (!ok) return; const c = document.createElement('canvas'); c.width = 512; c.height = 768; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 512, 768); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; setTex(t) }
+      img.onerror = gen
+      img.src = book.cover_image.replace('-M.jpg', '-L.jpg')
+    } else gen()
     return () => { ok = false }
   }, [book.id, book.title, book.cover_image])
   return tex

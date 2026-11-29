@@ -47,9 +47,12 @@ export function Logo({ size = 36, word = true, light = false }) {
 }
 
 export function Cover({ book, w = 300, className = '', style }) {
-  const [src, setSrc] = useState(null)
-  useEffect(() => { let ok = true; fontsReady().then(() => { if (ok) setSrc(coverURL(book, w)) }); return () => { ok = false } }, [book.id, book.cover_image, book.title, w])
-  return <div className={'cover ' + className} style={style}>{src ? <img src={src} alt={`Cover of ${book.title}`} loading="lazy" /> : <div className="cover-ph" />}</div>
+  const [src, setSrc] = useState(null); const [bad, setBad] = useState(false)
+  const real = book.cover_image && /^https?:/.test(book.cover_image) && !bad
+  useEffect(() => { setBad(false) }, [book.cover_image])
+  useEffect(() => { if (real) return; let ok = true; fontsReady().then(() => { if (ok) setSrc(coverURL({ ...book, cover_image: /^https?:/.test(book.cover_image || '') ? 'gen:' + book.id : book.cover_image }, w)) }); return () => { ok = false } }, [book.id, book.cover_image, book.title, w, real])
+  const url = real ? (w >= 500 ? book.cover_image.replace('-M.jpg', '-L.jpg') : book.cover_image) : src
+  return <div className={'cover ' + className} style={style}>{url ? <img src={url} alt={`Cover of ${book.title}`} loading="lazy" onError={() => real && setBad(true)} /> : <div className="cover-ph" />}</div>
 }
 
 export function Stars({ value = 0, size = 14 }) {

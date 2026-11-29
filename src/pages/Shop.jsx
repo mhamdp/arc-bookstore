@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { useApp } from '../store.jsx'
 import { Icon, Cover, BookCard, Spinner, Empty, ErrorBox, Stars, StockTag, HeartBtn, Pager, StarInput, useAsync, Field } from '../components.jsx'
-import { getCatalog, getCats } from '../data.js'
+import { getHome, getCats, LIST } from '../data.js'
 import { sb, sel, rpc, egp, fdate, friendly } from '../lib.js'
 const HeroScene = lazy(() => import('../Scene3D.jsx').then((m) => ({ default: m.HeroScene })))
 const BookViewer = lazy(() => import('../Scene3D.jsx').then((m) => ({ default: m.BookViewer })))
@@ -11,11 +11,10 @@ function webgl() { try { const c = document.createElement('canvas'); return !!(c
 const CATICON = ['book', 'star', 'tag', 'compass', 'search', 'heart', 'box', 'chat', 'grid', 'users']
 
 export function Home() {
-  const { data, loading, error, reload } = useAsync(async () => ({ books: await getCatalog(), cats: await getCats() }), [])
-  const books = data?.books || []
-  const top = useMemo(() => [...books].filter((b) => b.review_count > 0).sort((a, b) => b.avg_rating - a.avg_rating || b.review_count - a.review_count).slice(0, 10), [books])
-  const fresh = useMemo(() => [...books].sort((a, b) => new Date(b.created_at) - new Date(a.created_at) || b.id - a.id).slice(0, 10), [books])
-  const heroBooks = useMemo(() => top.length ? top.slice(0, 5) : books.slice(0, 5), [top, books])
+  const { data, loading, error, reload } = useAsync(getHome, [])
+  const top = data?.top || [], fresh = data?.fresh || []
+  const books = top
+  const heroBooks = useMemo(() => data?.hero || [], [data])
   const gl = useMemo(webgl, [])
   return (
     <>
@@ -24,9 +23,9 @@ export function Home() {
           <div className="hero-txt">
             <span className="eyebrow">★ Curated for curious readers</span>
             <h1>Find your next <em>great read</em> under one arc.</h1>
-            <p className="lead">{books.length || 140}+ hand-picked titles across {data?.cats?.length || 10} categories. Order in minutes and pay cash on delivery.</p>
+            <p className="lead">{data?.total ? data.total.toLocaleString('en-US') : '3,000'}+ real books across {data?.cats?.length || 28} categories. Order in minutes and pay cash on delivery.</p>
             <div className="hero-cta"><Link className="btn lg" to="/books">Browse books</Link><Link className="btn lg light" to="/books?sort=rating">Top rated</Link></div>
-            <div className="hero-stats"><span><b>{books.length || '140'}</b>Books in store</span><span><b>{data?.cats?.length || 10}</b>Categories</span><span><b>COD</b>Pay on delivery</span></div>
+            <div className="hero-stats"><span><b>{data?.total ? data.total.toLocaleString('en-US') : '3,000+'}</b>Books in store</span><span><b>{data?.cats?.length || 28}</b>Categories</span><span><b>COD</b>Pay on delivery</span></div>
           </div>
           <div className="hero-3d">{gl && heroBooks.length > 0 ? <Suspense fallback={null}><HeroScene books={heroBooks} /></Suspense> : <div className="row gap" style={{ justifyContent: 'center', height: '100%' }}>{heroBooks.slice(0, 3).map((b) => <Cover key={b.id} book={b} style={{ width: 110 }} />)}</div>}</div>
         </div>
@@ -37,7 +36,7 @@ export function Home() {
         {!loading && !error && <>
           <section className="sec"><div className="sec-h"><h2>Browse by category</h2><Link to="/books">All books →</Link></div>
             <div className="cats">{data.cats.map((c, i) => <Link key={c.id} className="cat" to={`/books?cat=${c.id}`}><i><Icon name={CATICON[i % CATICON.length]} size={18} /></i>{c.name}</Link>)}</div></section>
-          <section className="sec"><div className="sec-h"><h2>Readers' favourites</h2><Link to="/books?sort=rating">See all →</Link></div><div className="hscroll">{top.map((b) => <BookCard key={b.id} book={b} />)}</div></section>
+          <section className="sec"><div className="sec-h"><h2>Staff picks</h2><Link to="/books?sort=rating">See all →</Link></div><div className="hscroll">{top.map((b) => <BookCard key={b.id} book={b} />)}</div></section>
           <section className="sec"><div className="sec-h"><h2>New on the shelves</h2><Link to="/books?sort=new">See all →</Link></div><div className="hscroll">{fresh.map((b) => <BookCard key={b.id} book={b} />)}</div></section>
           <section className="sec"><div className="feat">
             <div><div className="ic"><Icon name="box" size={28} /></div><b>Pay on delivery</b><p>Order now and pay cash when your books arrive.</p></div>
@@ -53,36 +52,41 @@ export function Home() {
 const PER = 12
 export function Catalog() {
   const [sp, setSp] = useSearchParams()
-  const { data, loading, error, reload } = useAsync(async () => ({ books: await getCatalog(), cats: await getCats() }), [])
-  const q = sp.get('q') || '', cat = sp.get('cat') || '', sort = sp.get('sort') || 'title', page = Number(sp.get('page') || 1)
+  const q = sp.get('q') || '', cat = sp.get('cat') || '', sort = sp.get('sort') || 'title', page = Math.max(1, Number(sp.get('page') || 1))
   const min = sp.get('min') || '', max = sp.get('max') || ''
   const set = (k, v) => { const n = new URLSearchParams(sp); if (v === '' || v == null) n.delete(k); else n.set(k, v); if (k !== 'page') n.delete('page'); setSp(n, { replace: true }) }
+  const cats = useAsync(getCats, [])
   const [qq, setQq] = useState(q); useEffect(() => setQq(q), [q])
-  useEffect(() => { const t = setTimeout(() => qq !== q && set('q', qq), 350); return () => clearTimeout(t) }, [qq])
-  const list = useMemo(() => {
-    let l = data?.books || []
-    if (q) { const s = q.toLowerCase(); l = l.filter((b) => b.title.toLowerCase().includes(s) || b.author.toLowerCase().includes(s)) }
-    if (cat) l = l.filter((b) => String(b.category_id) === cat)
-    if (min !== '') l = l.filter((b) => Number(b.price) >= Number(min))
-    if (max !== '') l = l.filter((b) => Number(b.price) <= Number(max))
-    const cmp = { title: (a, b) => a.title.localeCompare(b.title), 'title-d': (a, b) => b.title.localeCompare(a.title), 'price-a': (a, b) => a.price - b.price, 'price-d': (a, b) => b.price - a.price, rating: (a, b) => b.avg_rating - a.avg_rating || b.review_count - a.review_count, new: (a, b) => b.id - a.id }[sort] || ((a, b) => a.title.localeCompare(b.title))
-    return [...l].sort(cmp)
-  }, [data, q, cat, min, max, sort])
-  const pages = Math.max(1, Math.ceil(list.length / PER)); const pg = Math.min(page, pages)
-  const view = list.slice((pg - 1) * PER, pg * PER)
+  useEffect(() => { const t = setTimeout(() => qq !== q && set('q', qq), 400); return () => clearTimeout(t) }, [qq])
+  const { data, loading, error, reload } = useAsync(async () => {
+    let r = sb.from('catalog_books').select(LIST, { count: 'exact' })
+    const s = q.trim().replace(/[%,()*\\]/g, ' ').trim()
+    if (s) r = r.or(`title.ilike.%${s}%,author.ilike.%${s}%`)
+    if (cat) r = r.eq('category_id', cat)
+    if (min !== '') r = r.gte('price', min)
+    if (max !== '') r = r.lte('price', max)
+    const o = { title: ['title', true], 'title-d': ['title', false], 'price-a': ['price', true], 'price-d': ['price', false], rating: ['avg_rating', false], new: ['id', false] }[sort] || ['title', true]
+    r = r.order(o[0], { ascending: o[1] })
+    if (sort === 'rating') r = r.order('review_count', { ascending: false })
+    r = r.order('id').range((page - 1) * PER, page * PER - 1)
+    const { data, error, count } = await r
+    if (error) throw error
+    return { rows: data, count }
+  }, [q, cat, min, max, sort, page])
+  const total = data?.count || 0, pages = Math.max(1, Math.ceil(total / PER))
   return (
     <div className="wrap">
-      <div className="page-h"><h1>All books</h1><p className="muted">{loading ? 'Loading…' : `${list.length} book${list.length === 1 ? '' : 's'} found`}</p></div>
+      <div className="page-h"><h1>All books</h1><p className="muted">{loading ? 'Loading…' : `${total.toLocaleString('en-US')} book${total === 1 ? '' : 's'} found`}</p></div>
       <div className="filters">
         <label className="fl">Search<input className="inp" placeholder="Title or author" value={qq} onChange={(e) => setQq(e.target.value)} /></label>
-        <label className="fl">Category<select className="inp" value={cat} onChange={(e) => set('cat', e.target.value)}><option value="">All categories</option>{(data?.cats || []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label className="fl">Category<select className="inp" value={cat} onChange={(e) => set('cat', e.target.value)}><option value="">All categories</option>{(cats.data || []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label className="fl">Sort by<select className="inp" value={sort} onChange={(e) => set('sort', e.target.value)}><option value="title">Title A to Z</option><option value="title-d">Title Z to A</option><option value="price-a">Price low to high</option><option value="price-d">Price high to low</option><option value="rating">Top rated</option><option value="new">Newest</option></select></label>
         <div className="two"><label className="fl">Min price<input className="inp" inputMode="numeric" placeholder="0" value={min} onChange={(e) => set('min', e.target.value.replace(/\D/g, ''))} /></label><label className="fl">Max price<input className="inp" inputMode="numeric" placeholder="Any" value={max} onChange={(e) => set('max', e.target.value.replace(/\D/g, ''))} /></label></div>
       </div>
       {error && <ErrorBox error={error} retry={reload} />}
-      {loading && <Spinner label="Loading books" />}
-      {!loading && !error && (list.length === 0 ? <Empty title="No books match" text="Try a different word or clear a filter."><button className="btn" onClick={() => setSp({})}>Clear filters</button></Empty> :
-        <><div className="grid">{view.map((b) => <BookCard key={b.id} book={b} />)}</div><Pager page={pg} pages={pages} onPage={(p) => { set('page', String(p)); window.scrollTo({ top: 0, behavior: 'smooth' }) }} /></>)}
+      {loading && !data && <Spinner label="Loading books" />}
+      {data && !error && (total === 0 ? <Empty icon="search" title="No books match" text="Try a different word or clear a filter."><button className="btn" onClick={() => setSp({})}>Clear filters</button></Empty> :
+        <div style={{ opacity: loading ? 0.5 : 1, transition: 'opacity .15s' }}><div className="grid">{data.rows.map((b) => <BookCard key={b.id} book={b} />)}</div><Pager page={Math.min(page, pages)} pages={pages} onPage={(p) => { set('page', String(p)); window.scrollTo({ top: 0, behavior: 'smooth' }) }} /></div>)}
     </div>
   )
 }
@@ -93,7 +97,7 @@ export function BookPage() {
     const b = await sel(sb.from('catalog_books').select('*').eq('id', id).maybeSingle())
     if (!b) return null
     const revs = await sel(sb.from('public_reviews').select('*').eq('book_id', id).order('created_at', { ascending: false }))
-    const rel = (await getCatalog()).filter((x) => x.category_id === b.category_id && x.id !== b.id).slice(0, 6)
+    const rel = await sel(sb.from('catalog_books').select(LIST).eq('category_id', b.category_id).neq('id', b.id).order('review_count', { ascending: false }).order('id').limit(6))
     return { b, revs, rel }
   }, [id])
   const [qty, setQty] = useState(1); const [mode, setMode] = useState('3d'); useEffect(() => { setQty(1); window.scrollTo(0, 0) }, [id])

@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useEffect, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Float, OrbitControls, ContactShadows } from '@react-three/drei'
+import { Float, OrbitControls, ContactShadows, Sparkles } from '@react-three/drei'
 import * as THREE from 'three'
 import { drawCover, palette, fontsReady } from './cover.js'
 
@@ -41,7 +41,12 @@ export function Book3D({ book, scale = 1, ...props }) {
     </group>
   )
 }
-const DEFAULT = { id: 0, title: 'ARC', author: 'Bookstore' }
+function Parallax({ children }) {
+  const g = useRef()
+  useFrame((st) => { if (!g.current) return; g.current.rotation.y += (st.pointer.x * 0.35 - g.current.rotation.y) * 0.06; g.current.rotation.x += (-st.pointer.y * 0.12 - g.current.rotation.x) * 0.06 })
+  return <group ref={g}>{children}</group>
+}
+const DEFAULT = { id: 0, title: 'Shelfy', author: 'Bookstore' }
 function Fit({ children }) { const { size } = useThree(); const k = Math.max(0.5, Math.min(1, size.width / size.height / 1.6)); return <group scale={k}>{children}</group> }
 export function HeroScene({ books }) {
   const list = (books && books.length ? books : [DEFAULT, DEFAULT, DEFAULT]).slice(0, 5)
@@ -50,13 +55,13 @@ export function HeroScene({ books }) {
     <Canvas dpr={[1, 1.6]} camera={{ position: [0, 0.4, 7], fov: 38 }} gl={{ antialias: true, alpha: true }}>
       <ambientLight intensity={0.8} /><directionalLight position={[4, 6, 5]} intensity={2.2} /><pointLight position={[-4, 2, 3]} intensity={18} color="#ffbd66" />
       <hemisphereLight args={['#fff4e0','#1b2a44',0.9]} />
-      <Fit><group>
+      <Fit><Parallax><Sparkles count={40} scale={[9, 4, 3]} size={3} speed={0.35} color="#f2bf4d" opacity={0.7} />
         {list.map((b, i) => (
           <Float key={b.id + '-' + i} speed={1.2 + i * 0.2} rotationIntensity={0.35} floatIntensity={0.9}>
             <Book3D book={b} position={[pos[i][0], pos[i][1], pos[i][2]]} rotation={[0.05, pos[i][3], 0.03 * (i - 2)]} />
           </Float>
         ))}
-      </group></Fit>
+      </Parallax></Fit>
       <ContactShadows position={[0, -1.7, 0]} opacity={0.35} scale={12} blur={2.6} far={3} />
       <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.7} minPolarAngle={1.2} maxPolarAngle={1.8} minAzimuthAngle={-0.7} maxAzimuthAngle={0.7} />
     </Canvas>

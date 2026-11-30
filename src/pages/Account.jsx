@@ -4,7 +4,7 @@ import { useApp } from '../store.jsx'
 import { Logo, Field, Spinner, Empty, ErrorBox, useAsync, BookCard, Cover, StockTag, Modal, Confirm } from '../components.jsx'
 import { rpc, sel, sb, friendly, pwOk, egp } from '../lib.js'
 
-const DEMO = [['customer@arcbooks.demo', 'uykIPD8PKrhSg']]
+const DEMO = [['customer@shelfy.demo', 'uykIPD8PKrhS']]
 export function RequireCustomer({ children }) {
   const { me } = useApp(); const loc = useLocation()
   if (me === undefined) return <Spinner />

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { coverURL, fontsReady } from './cover.js'
 import { egp } from './lib.js'
 import { useApp } from './store.jsx'
+import { BRAND } from './brand.js'
 
 
 const P = {
@@ -25,6 +26,9 @@ const P = {
   check: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.500l3 3 5-6',
   grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   party: 'M4 20l4-12 8 8zM14 4v2M19 7l-1.500 1.500M20 13h-2',
+  home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  share: 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14',
   out: 'M10 17l5-5-5-5M15 12H3M21 3v18',
 }
 export function Icon({ name, size = 20 }) {
@@ -36,12 +40,16 @@ export function Logo({ size = 36, word = true, light = false }) {
   return (
     <span className="logo" style={{ '--s': size + 'px' }}>
       <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden>
-        <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffc766" /><stop offset="1" stopColor="#e58a1f" /></linearGradient></defs>
-        <rect width="64" height="64" rx="16" fill={light ? '#0d1b2e' : '#0d1b2e'} />
-        <path d="M13 47V32a19 19 0 0 1 38 0v15" fill="none" stroke={`url(#${id})`} strokeWidth="5" strokeLinecap="round" />
-        <path d="M32 49c-5-4-12-4-16-2V33c4-2 11-2 16 2z" fill="#f6efe2" /><path d="M32 49c5-4 12-4 16-2V33c-4-2-11-2-16 2z" fill="#e7dcc7" />
+        <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2fae8b" /><stop offset="1" stopColor="#0b5c4a" /></linearGradient></defs>
+        <rect width="64" height="64" rx="17" fill={`url(#${id})`} />
+        <rect x="11" y="45" width="42" height="4" rx="2" fill="#fbf8f1" />
+        <rect x="14" y="19" width="9" height="26" rx="2" fill="#fbf8f1" />
+        <rect x="25" y="13" width="9" height="32" rx="2" fill="#e2a62a" />
+        <rect x="36" y="22" width="8" height="23" rx="2" fill="#cfe6dc" />
+        <rect x="46.500" y="18" width="8" height="26" rx="2" fill="#fbf8f1" transform="rotate(10 50 44)" />
+        <rect x="16.500" y="25" width="4" height="2" rx="1" fill="#0b5c4a" /><rect x="27.500" y="20" width="4" height="2" rx="1" fill="#0b5c4a" />
       </svg>
-      {word && <span className="logo-word"><b>ARC</b><i>Online Bookstore</i></span>}
+      {word && <span className="logo-word"><b>{BRAND.name}</b><i>{BRAND.short}</i></span>}
     </span>
   )
 }
@@ -75,9 +83,9 @@ export function BookCard({ book }) {
   const { addToCart, me } = useApp()
   return (
     <Link to={`/book/${book.id}`} className="bcard">
-      <div className="bcard-img"><Cover book={book} w={320} /><HeartBtn id={book.id} /></div>
+      <div className="bcard-img"><Cover book={book} w={320} /><HeartBtn id={book.id} />{!book.in_stock && <span className="soldout">Sold out</span>}</div>
       <div className="bcard-body">
-        <div className="row between gap"><span className="bcard-cat">{book.category_name}</span><StockTag in_stock={book.in_stock} /></div>
+        <span className="bcard-cat">{book.category_name}</span>
         <h3>{book.title}</h3><p>{book.author}</p>
         <div className="bcard-rate">{book.review_count > 0 ? <><Stars value={Number(book.avg_rating)} /><small>{Number(book.avg_rating).toFixed(1)} ({book.review_count})</small></> : <small className="muted">No reviews yet</small>}</div>
         <div className="bcard-foot"><b>{egp(book.price)}</b>
@@ -110,3 +118,16 @@ export function useAsync(fn, deps = []) {
   useEffect(() => { run() }, deps)
   return { ...s, reload: run, setData: (d) => set((x) => ({ ...x, data: typeof d === 'function' ? d(x.data) : d })) }
 }
+
+export function Reveal({ children, className = '', as: T = 'div', ...rest }) {
+  const ref = React.useRef(null); const [on, setOn] = useState(false)
+  useEffect(() => {
+    const el = ref.current; if (!el || !('IntersectionObserver' in window)) { setOn(true); return }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect() } }, { rootMargin: '0px 0px -8% 0px' }); io.observe(el)
+    const t = setTimeout(() => setOn(true), 2500); return () => { io.disconnect(); clearTimeout(t) }
+  }, [])
+  return <T ref={ref} className={'rv ' + (on ? 'in ' : '') + className} {...rest}>{children}</T>
+}
+const RK = 'shelfy-recent'
+export const getRecent = () => { try { return JSON.parse(localStorage.getItem(RK) || '[]') } catch { return [] } }
+export const pushRecent = (id) => { try { const a = [id, ...getRecent().filter((x) => x !== id)].slice(0, 12); localStorage.setItem(RK, JSON.stringify(a)) } catch {} }

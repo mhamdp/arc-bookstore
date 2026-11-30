@@ -1,8 +1,16 @@
-# ARC Online Bookstore
+# Shelfy Online Bookstore
 
-A full online bookstore web app: React + Vite + three.js (3D), with a real free Supabase (Postgres + Auth) backend. Built from the ARC SRS, AUTH, CAT and Data Model documents.
+A full online bookstore web app: React + Vite + three.js (3D), with a real free Supabase (Postgres + Auth) backend. Built from the project SRS, AUTH, CAT and Data Model documents.
 
 **Demo only.** Payments are simulated, no emails are sent, there are no AI features.
+
+## Features
+- 3,300 real books in 28 categories (data and covers from Open Library), server-side search, filters, sorting and paging.
+- 3D book viewer and 3D home hero, dark mode, phone tab bar, live search suggestions, recently viewed, more by author, share link, in-stock filter, sticky add-to-cart bar.
+- Full customer flow (cart, cash on delivery checkout, orders, reviews, wishlist, notifications) and an admin panel with three roles.
+
+## Rename the store
+Edit `src/brand.js` (name, tagline) and the logo in `src/components.jsx`, then rebuild.
 
 ## Run locally
 ```
@@ -15,12 +23,12 @@ Customers sign in at `#/login`. Staff sign in at `#/admin/login`.
 
 | Email | Password |
 |---|---|
-| super@arcbooks.demo | `Is0stC3TMfCo` |
-| inventory@arcbooks.demo | `ImdAoD3pmwS2` |
-| orders@arcbooks.demo | `WbTe8A75tnzM` |
-| customer@arcbooks.demo | `uykIPD8PKrhS` |
+| super@shelfy.demo | `Is0stC3TMfCo` |
+| inventory@shelfy.demo | `ImdAoD3pmwS2` |
+| orders@shelfy.demo | `WbTe8A75tnzM` |
+| customer@shelfy.demo | `uykIPD8PKrhS` |
 
-Other demo customers: `reader2@arcbooks.demo` to `reader7@arcbooks.demo`, password `Reader2026x<number>` (for example `Reader2026x2`).
+Other demo customers: `reader2@shelfy.demo` to `reader7@shelfy.demo`, password `Reader2026x<number>` (for example `Reader2026x2`).
 
 These are throwaway demo credentials. Change the admin passwords before any real use.
 

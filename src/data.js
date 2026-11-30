@@ -8,7 +8,7 @@ export const LIST = 'id,title,author,cover_image,category_id,category_name,price
 export async function getHome() {
   const [top, fresh, cats, cnt] = await Promise.all([
     sel(sb.from('catalog_books').select(LIST).in('id', [3088, 2100, 3299, 861, 2631, 1096, 213, 125, 26, 9])),
-    sel(sb.from('catalog_books').select(LIST).in('id', [125, 213, 1096, 26, 9, 73, 177, 48, 32, 70])),
+    sel(sb.from('catalog_books').select(LIST).in('id', [125, 213, 1096, 73, 177, 48, 32, 70, 52, 84])),
     getCats(),
     sb.from('catalog_books').select('id', { count: 'exact', head: true }),
   ])

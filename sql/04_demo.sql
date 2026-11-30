@@ -5,14 +5,14 @@ declare
   names text[] := array['Demo Customer','Laila Fawzy','Karim Nassar','Salma Wexler','Omar Hartwell','Nadine Brandt','Youssef Zahran'];
   comments text[] := array['Loved it, could not put it down.','Beautifully written and well paced.','Good, but the ending felt rushed.','A pleasant surprise. Highly recommended.','Exactly what I was looking for.','Great gift idea, arrived in perfect condition.','Thoughtful and warm. I will read it again.','Solid read with a few memorable moments.','Not for me, but well made.','Clear, practical and easy to follow.'];
 begin
-  sa := public._make_user('super@arcbooks.demo','Is0stC3TMfCo',jsonb_build_object('kind','admin'));
-  insert into public.admins(id,name,email,role) values (sa,'Nadia Super Admin','super@arcbooks.demo','SuperAdmin');
-  ia := public._make_user('inventory@arcbooks.demo','ImdAoD3pmwS2',jsonb_build_object('kind','admin'));
-  insert into public.admins(id,name,email,role) values (ia,'Ibrahim Inventory','inventory@arcbooks.demo','InventoryAdmin');
-  oa := public._make_user('orders@arcbooks.demo','WbTe8A75tnzM',jsonb_build_object('kind','admin'));
-  insert into public.admins(id,name,email,role) values (oa,'Olivia Orders','orders@arcbooks.demo','OrderAdmin');
+  sa := public._make_user('super@shelfy.demo','Is0stC3TMfCo',jsonb_build_object('kind','admin'));
+  insert into public.admins(id,name,email,role) values (sa,'Nadia Super Admin','super@shelfy.demo','SuperAdmin');
+  ia := public._make_user('inventory@shelfy.demo','ImdAoD3pmwS2',jsonb_build_object('kind','admin'));
+  insert into public.admins(id,name,email,role) values (ia,'Ibrahim Inventory','inventory@shelfy.demo','InventoryAdmin');
+  oa := public._make_user('orders@shelfy.demo','WbTe8A75tnzM',jsonb_build_object('kind','admin'));
+  insert into public.admins(id,name,email,role) values (oa,'Olivia Orders','orders@shelfy.demo','OrderAdmin');
   for i in 1..array_length(names,1) loop
-    u := public._make_user(case when i=1 then 'customer@arcbooks.demo' else 'reader'||i||'@arcbooks.demo' end, case when i=1 then 'uykIPD8PKrhS' else 'Reader2026x'||i end,
+    u := public._make_user(case when i=1 then 'customer@shelfy.demo' else 'reader'||i||'@shelfy.demo' end, case when i=1 then 'uykIPD8PKrhS' else 'Reader2026x'||i end,
           jsonb_build_object('kind','customer','name',names[i],'phone','+2010'||(10000000+i*1234567)::text));
     cu := cu || u;
     insert into public.addresses(customer_id,recipient_name,phone,address_line,city) values (u,names[i],'+2010'||(10000000+i*1234567)::text,(10+i)||' Garden Street, Apt '||(i*3),(array['Cairo','Alexandria','Giza','Mansoura','Assiut','Luxor','Tanta'])[i]);

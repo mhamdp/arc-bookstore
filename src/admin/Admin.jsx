@@ -5,7 +5,7 @@ import { Icon, Logo, Field, Spinner, Empty, ErrorBox, useAsync, StatusPill, Moda
 import { NotifList } from '../pages/Buy.jsx'
 import { rpc, egp, fdt, fdate, friendly } from '../lib.js'
 
-const DEMO = [['super@arcbooks.demo', 'Is0stC3TMfCo', 'Super Admin'], ['inventory@arcbooks.demo', 'ImdAoD3pmwS2', 'Inventory Admin'], ['orders@arcbooks.demo', 'WbTe8A75tnzM', 'Order Admin']]
+const DEMO = [['super@shelfy.demo', 'Is0stC3TMfCo', 'Super Admin'], ['inventory@shelfy.demo', 'ImdAoD3pmwS2', 'Inventory Admin'], ['orders@shelfy.demo', 'WbTe8A75tnzM', 'Order Admin']]
 const ROLE_LABEL = { SuperAdmin: 'Super Admin', InventoryAdmin: 'Inventory Admin', OrderAdmin: 'Order Admin' }
 const can = (me, ...roles) => me.role === 'SuperAdmin' || roles.includes(me.role)
 
@@ -14,7 +14,7 @@ function AdminLogin() {
   const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false)
   useEffect(() => { if (me?.kind === 'admin') nav('/admin', { replace: true }) }, [me])
   const go = async (e) => { e.preventDefault(); setErr(''); setBusy(true); try { await login(email, pw, 'admin'); nav('/admin', { replace: true }) } catch (x) { setErr(friendly(x)); setBusy(false) } }
-  return <div className="auth" style={{ background: 'radial-gradient(800px 500px at 20% 0,#25407a 0,transparent 60%),#0d1b2e' }}><div className="auth-card"><Logo size={40} /><h1>Staff sign in</h1><p className="sub">Admin access for store staff. Customers sign in from the main site.</p>
+  return <div className="auth" style={{ background: 'radial-gradient(800px 500px at 20% 0,#1d4a3e 0,transparent 60%),#0e1417' }}><div className="auth-card"><Logo size={40} /><h1>Staff sign in</h1><p className="sub">Admin access for store staff. Customers sign in from the main site.</p>
     <form onSubmit={go}>{err && <div className="alert err">{err}</div>}<Field label="Admin email"><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field><Field label="Password"><input type="password" required value={pw} onChange={(e) => setPw(e.target.value)} /></Field><button className="btn block lg" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button></form>
     <div className="creds">Demo staff accounts (tap to fill):{DEMO.map(([e, p, l]) => <div key={e}><button onClick={() => { setEmail(e); setPw(p) }}>{l}: {e}</button></div>)}</div>
     <p style={{ marginTop: 12, fontSize: 14 }}><Link to="/" style={{ color: 'var(--amber)', fontWeight: 700 }}>← Back to the store</Link></p></div></div>
@@ -33,7 +33,7 @@ export default function Admin() {
   if (!me) return <Navigate to="/admin/login" replace />
   if (me.kind !== 'admin') return <div className="wrap"><Empty icon="shield" title="Staff only" text="This area is for admin accounts."><Link className="btn" to="/">Back to the store</Link></Empty></div>
   return <div className="adm">
-    <div className="adm-top"><button className="ibtn adm-menu" onClick={() => setOpen(!open)} aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">{open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg></button><Logo size={32} /><div className="hsp" /><span className="whoami" style={{ fontSize: 13, textAlign: 'right', lineHeight: 1.2 }}><b>{me.name}</b><br /><span style={{ color: '#ffc766' }}>{ROLE_LABEL[me.role]}</span></span><button className="btn sm light" onClick={async () => { await logout(); nav('/admin/login') }}>Sign out</button></div>
+    <div className="adm-top"><button className="ibtn adm-menu" onClick={() => setOpen(!open)} aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">{open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg></button><Logo size={32} /><div className="hsp" /><span className="whoami" style={{ fontSize: 13, textAlign: 'right', lineHeight: 1.2 }}><b>{me.name}</b><br /><span style={{ color: '#5fd3ad' }}>{ROLE_LABEL[me.role]}</span></span><button className="btn sm light" onClick={async () => { await logout(); nav('/admin/login') }}>Sign out</button></div>
     <aside className={'adm-side' + (open ? ' open' : '')}>{NAV.filter((n) => n[3](me)).map(([to, l, ic, , end]) => <NavLink key={to} to={to} end={!!end}><Icon name={ic} size={18} /> {l}{l === 'Notifications' && unread > 0 && <span className="badge" style={{ position: 'static', marginLeft: 'auto' }}>{unread}</span>}</NavLink>)}<hr style={{ border: 0, borderTop: '1px solid #26374f', margin: '12px 0' }} /><Link to="/" style={{ display: 'flex', padding: '10px 14px', color: '#8fa0c0', fontSize: 14 }}>View storefront →</Link></aside>
     <main className="adm-main"><div className="in"><Routes>
       <Route index element={<Dashboard />} /><Route path="orders" element={<AdminOrders />} /><Route path="orders/:id" element={<AdminOrder />} />
@@ -121,7 +121,7 @@ function BookForm({ book, cats, onClose, onSaved }) {
     <Field label="Category *"><select value={f.category_id} onChange={set('category_id')}><option value="">Choose…</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
     <div className="row gap wrapx"><div style={{ flex: 1, minWidth: 130 }}><Field label="Price (EGP) *"><input inputMode="decimal" value={f.price} onChange={set('price')} /></Field></div>{isNew ? <div style={{ flex: 1, minWidth: 130 }}><Field label="Initial stock *"><input inputMode="numeric" value={f.stock_quantity} onChange={set('stock_quantity')} /></Field></div> : <div style={{ flex: 1, minWidth: 130 }}><Field label="Stock" hint="Change stock on the Inventory page"><input value={book.stock_quantity} disabled /></Field></div>}</div>
     <div className="row gap wrapx"><div style={{ flex: 1, minWidth: 130 }}><Field label="ISBN"><input value={f.isbn} onChange={set('isbn')} /></Field></div><div style={{ flex: 1, minWidth: 130 }}><Field label="Publication date"><input type="date" value={f.publication_date} onChange={set('publication_date')} /></Field></div></div>
-    <Field label="Cover image URL" hint="Paste an image link, or leave empty for an automatic ARC cover"><input value={f.cover_image} onChange={set('cover_image')} placeholder="https://…" /></Field>
+    <Field label="Cover image URL" hint="Paste an image link, or leave empty for an automatic generated cover"><input value={f.cover_image} onChange={set('cover_image')} placeholder="https://…" /></Field>
     <Field label="Description"><textarea rows="4" value={f.description} onChange={set('description')} /></Field>
     <div className="row gap end"><button type="button" className="btn ghost" onClick={onClose}>Cancel</button><button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button></div></form></Modal>
 }
